@@ -1,0 +1,86 @@
+<div x-data="{ tab: window.location.hash ? window.location.hash.substring(1) : 'sekolah' }">
+    <div class="flex flex-wrap gap-2 mb-5 text-xs font-semibold">
+        <button @click="tab='sekolah'" :class="tab==='sekolah' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'" class="px-4 py-2 rounded-xl">Identitas Sekolah</button>
+        <button @click="tab='referensi'" :class="tab==='referensi' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'" class="px-4 py-2 rounded-xl">Master Referensi (<?= count($refs) ?>)</button>
+        <button @click="tab='users'" :class="tab==='users' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'" class="px-4 py-2 rounded-xl">Pengguna & Role (<?= count($users) ?>)</button>
+    </div>
+
+    <!-- SEKOLAH -->
+    <form x-show="tab==='sekolah'" method="POST" action="<?= View::url('settings/school') ?>" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-3xl grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
+        <div><label class="text-xs font-semibold text-slate-600">Nama Sekolah</label><input type="text" name="school_name" value="<?= View::e($school['school_name']) ?>" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div><label class="text-xs font-semibold text-slate-600">NPSN</label><input type="text" name="npsn" value="<?= View::e($school['npsn']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div class="sm:col-span-2"><label class="text-xs font-semibold text-slate-600">Alamat</label><input type="text" name="address" value="<?= View::e($school['address']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div><label class="text-xs font-semibold text-slate-600">Jenjang</label><input type="text" name="level" value="<?= View::e($school['level']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div><label class="text-xs font-semibold text-slate-600">Tahun Ajaran</label><input type="text" name="academic_year" value="<?= View::e($school['academic_year']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div><label class="text-xs font-semibold text-slate-600">Semester</label><input type="text" name="semester" value="<?= View::e($school['semester']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div><label class="text-xs font-semibold text-slate-600">Nama Kepala Sekolah</label><input type="text" name="principal_name" value="<?= View::e($school['principal_name']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div class="sm:col-span-2"><label class="text-xs font-semibold text-slate-600">Nama Waka. Sarpras</label><input type="text" name="inventory_officer_name" value="<?= View::e($school['inventory_officer_name']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div class="sm:col-span-2 flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold">Simpan Identitas</button></div>
+    </form>
+
+    <!-- REFERENSI -->
+    <div x-show="tab==='referensi'" style="display:none;">
+        <form method="POST" action="<?= View::url('settings/ref') ?>" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-5 grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
+            <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
+            <select name="group_type" class="px-3 py-2 rounded-xl border border-slate-200"><option>RUANGAN</option><option>PIC</option><option>KATEGORI</option><option>SUMBER_DANA</option><option>SUMBER_PEROLEHAN</option><option>SATUAN</option></select>
+            <input type="text" name="code" placeholder="Kode (mis. RG099)" class="px-3 py-2 rounded-xl border border-slate-200">
+            <input type="text" name="name" placeholder="Nama Pilihan" required class="px-3 py-2 rounded-xl border border-slate-200">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">+ Tambah Referensi</button>
+        </form>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                    <tr><th class="px-4 py-3">Grup</th><th class="px-4 py-3">Kode</th><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Aksi</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <?php foreach ($refs as $r): ?>
+                        <tr>
+                            <td class="px-4 py-2.5 font-semibold"><?= View::e($r['group_type']) ?></td>
+                            <td class="px-4 py-2.5 font-mono"><?= View::e($r['code']) ?></td>
+                            <td class="px-4 py-2.5"><?= View::e($r['name']) ?></td>
+                            <td class="px-4 py-2.5"><?= View::statusBadge($r['status_aktif']) ?></td>
+                            <td class="px-4 py-2.5 text-right">
+                                <form method="POST" action="<?= View::url('settings/ref-toggle') ?>" class="inline">
+                                    <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
+                                    <input type="hidden" name="ref_id" value="<?= (int)$r['id'] ?>">
+                                    <button type="submit" class="text-indigo-600 hover:underline font-medium">Ubah Status</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- USERS -->
+    <div x-show="tab==='users'" style="display:none;">
+        <form method="POST" action="<?= View::url('settings/user') ?>" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-5 grid grid-cols-1 sm:grid-cols-5 gap-3 text-sm">
+            <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
+            <input type="text" name="name" placeholder="Nama Lengkap" required class="px-3 py-2 rounded-xl border border-slate-200">
+            <input type="email" name="email" placeholder="Email" required class="px-3 py-2 rounded-xl border border-slate-200">
+            <input type="password" name="password" placeholder="Password" required class="px-3 py-2 rounded-xl border border-slate-200">
+            <select name="role" class="px-3 py-2 rounded-xl border border-slate-200"><option value="staff">Staf Sarpras</option><option value="technician">Teknisi</option><option value="principal">Kepala Sekolah</option><option value="admin">Admin Sarpras</option></select>
+            <input type="hidden" name="unit_name" value="Sekolah">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">+ Tambah User</button>
+        </form>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                    <tr><th class="px-4 py-3">Nama</th><th class="px-4 py-3">Email</th><th class="px-4 py-3">Role</th><th class="px-4 py-3">Unit</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <?php foreach ($users as $u): ?>
+                        <tr>
+                            <td class="px-4 py-3 font-medium"><?= View::e($u['name']) ?></td>
+                            <td class="px-4 py-3 text-xs"><?= View::e($u['email']) ?></td>
+                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold uppercase"><?= View::e($u['role']) ?></span></td>
+                            <td class="px-4 py-3 text-xs text-slate-500"><?= View::e($u['unit_name']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

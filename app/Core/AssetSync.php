@@ -1,0 +1,256 @@
+<?php
+
+class AssetSync
+{
+    /**
+     * Generate kode transaksi berikutnya, contoh: AST-2026-0043 atau PJ-2026-001
+     */
+    public static function nextCode($table, $column, $prefix, $digits = 3)
+    {
+        $db = Database::getInstance();
+        $year = date('Y');
+        $like = $prefix . '-' . $year . '-%';
+        $row = $db->fetch(
+            "SELECT {$column} AS code FROM {$table} WHERE {$column} LIKE ? ORDER BY {$column} DESC LIMIT 1",
+            [$like]
+        );
+        $nextNum = 1;
+        if ($row && !empty($row['code'])) {
+            $parts = explode('-', $row['code']);
+            $last = end($parts);
+            if (is_numeric($last)) {
+                $nextNum = (int)$last + 1;
+            }
+        }
+        return $prefix . '-' . $year . '-' . str_pad((string)$nextNum, $digits, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Sinkronisasi lokasi_terkini, pic_terkini, kondisi_terkini, status_operasional, dan jadwal MT pada tabel assets
+     */
+    public static function syncAsset($assetId)
+    {
+        $db = Database::getInstance();
+        $asset = $db->fetch("SELECT * FROM assets WHERE asset_id = ?", [$assetId]);
+        if (!$asset) {
+            return;
+        }
+
+        // 1. Lokasi & PIC Terkini dari mutasi terakhir
+        $lastMut = $db->fetch(
+            "SELECT lokasi_baru, pic_baru FROM mutations WHERE asset_id = ? ORDER BY tanggal_mutasi DESC, id DESC LIMIT 1",
+            [$assetId]
+        );
+        $lokasiTerkini = $lastMut && !empty($lastMut['lokasi_baru']) ? $lastMut['lokasi_baru'] : $asset['lokasi_awal'];
+        $picTerkini = $lastMut && !empty($lastMut['pic_baru']) ? $lastMut['pic_baru'] : $asset['pic_awal'];
+
+        // 2. Kondisi Terkini: bandingkan tanggal opname terbaru vs riwayat MT selesai terbaru
+        $lastOp = $db->fetch(
+            "SELECT tanggal_opname AS tgl, kondisi_fisik AS kond FROM stock_opnames WHERE asset_id = ? AND kondisi_fisik <> '' AND kondisi_fisik <> 'TIDAK DITEMUKAN' ORDER BY tanggal_opname DESC, id DESC LIMIT 1",
+            [$assetId]
+        );
+        $lastMt = $db->fetch(
+            "SELECT tanggal_mt AS tgl, kondisi_setelah AS kond FROM maintenance_logs WHERE asset_id = ? AND status_pekerjaan = 'SELESAI' AND kondisi_setelah <> '' ORDER BY tanggal_mt DESC, id DESC LIMIT 1",
+            [$assetId]
+        );
+        $kondisiTerkini = $asset['kondisi_awal'];
+        if ($lastOp && $lastMt) {
+            $kondisiTerkini = ($lastOp['tgl'] >= $lastMt['tgl']) ? $lastOp['kond'] : $lastMt['kond'];
+        } elseif ($lastOp) {
+            $kondisiTerkini = $lastOp['kond'];
+        } elseif ($lastMt) {
+            $kondisiTerkini = $lastMt['kond'];
+        }
+
+        // 3. Status Operasional (6-Tier Priority Rules sesuai dependency_map.json)
+        $statusOp = 'TERSEDIA';
+
+        $disposalDone = $db->fetch(
+            "SELECT id FROM disposals WHERE asset_id = ? AND status_persetujuan = 'DISETUJUI' AND status_eksekusi = 'SELESAI' LIMIT 1",
+            [$assetId]
+        );
+        if ($disposalDone) {
+            $statusOp = 'DIHAPUS';
+        } else {
+            $disposalPending = $db->fetch(
+                "SELECT id FROM disposals WHERE asset_id = ? AND status_persetujuan IN ('DRAFT','DIAJUKAN','DISETUJUI') AND status_eksekusi <> 'SELESAI' LIMIT 1",
+                [$assetId]
+            );
+            if ($disposalPending) {
+                $statusOp = 'DIUSULKAN HAPUS';
+            } else {
+                $activeLoan = $db->fetch(
+                    "SELECT id FROM loans WHERE asset_id = ? AND (tanggal_kembali_aktual IS NULL OR tanggal_kembali_aktual = '') LIMIT 1",
+                    [$assetId]
+                );
+                if ($activeLoan) {
+                    $statusOp = 'DIPINJAM';
+                } else {
+                    $inRepairDmg = $db->fetch(
+                        "SELECT id FROM damages WHERE asset_id = ? AND status_tindak_lanjut = 'DIPROSES' LIMIT 1",
+                        [$assetId]
+                    );
+                    $inRepairMt = $db->fetch(
+                        "SELECT id FROM maintenance_logs WHERE asset_id = ? AND status_pekerjaan = 'DIPROSES' LIMIT 1",
+                        [$assetId]
+                    );
+                    if ($inRepairDmg || $inRepairMt) {
+                        $statusOp = 'DALAM PERBAIKAN';
+                    } elseif (strtoupper($kondisiTerkini) === 'RUSAK BERAT') {
+                        $statusOp = 'TIDAK LAYAK';
+                    }
+                }
+            }
+        }
+
+        // 4. Jadwal Maintenance berikutnya
+        $sched = $db->fetch(
+            "SELECT * FROM maintenance_schedules WHERE asset_id = ? AND aktif = 'YA' ORDER BY id DESC LIMIT 1",
+            [$assetId]
+        );
+        $nextMtDate = $asset['tanggal_mt_berikutnya'];
+        $statusMt = $asset['status_mt'];
+        if ($sched) {
+            $basis = $sched['tanggal_mt_terakhir'];
+            if ($lastMt && (!$basis || $lastMt['tgl'] > $basis)) {
+                $basis = $lastMt['tgl'];
+            }
+            if ($basis && (int)$sched['interval_bulan'] > 0) {
+                $dt = new DateTime($basis);
+                $dt->modify('+' . (int)$sched['interval_bulan'] . ' months');
+                $nextMtDate = $dt->format('Y-m-d');
+                $today = new DateTime(date('Y-m-d'));
+                $diffDays = (int)$today->diff($dt)->format('%r%a');
+                if ($diffDays < 0) {
+                    $statusMt = 'TERLAMBAT';
+                } elseif ($diffDays <= 30) {
+                    $statusMt = 'H-30';
+                } else {
+                    $statusMt = 'TERJADWAL';
+                }
+                $db->execute(
+                    "UPDATE maintenance_schedules SET tanggal_mt_terakhir = ?, tanggal_mt_berikutnya = ?, status_jadwal = ? WHERE id = ?",
+                    [$basis, $nextMtDate, $statusMt, $sched['id']]
+                );
+            }
+        }
+
+        $db->execute(
+            "UPDATE assets SET lokasi_terkini = ?, pic_terkini = ?, kondisi_terkini = ?, status_operasional = ?, tanggal_mt_berikutnya = ?, status_mt = ? WHERE asset_id = ?",
+            [$lokasiTerkini, $picTerkini, $kondisiTerkini, $statusOp, $nextMtDate ?: null, $statusMt ?: '', $assetId]
+        );
+    }
+
+    /**
+     * Perbarui status_pinjam TERLAMBAT untuk pinjaman aktif yang melewati tanggal rencana kembali
+     */
+    public static function refreshLoanStatuses()
+    {
+        $db = Database::getInstance();
+        $today = date('Y-m-d');
+        $db->execute(
+            "UPDATE loans SET status_pinjam = 'TERLAMBAT' WHERE (tanggal_kembali_aktual IS NULL OR tanggal_kembali_aktual = '') AND tanggal_rencana_kembali IS NOT NULL AND tanggal_rencana_kembali <> '' AND tanggal_rencana_kembali < ?",
+            [$today]
+        );
+    }
+
+    /**
+     * Helper upload foto/bukti
+     */
+    public static function handleUpload($fileKey, $prefix = 'bukti')
+    {
+        if (empty($_FILES[$fileKey]['name']) || $_FILES[$fileKey]['error'] !== UPLOAD_ERR_OK) {
+            return '';
+        }
+        $config = require __DIR__ . '/../../config/config.php';
+        $dir = $config['upload_dir'];
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $ext = strtolower(pathinfo($_FILES[$fileKey]['name'], PATHINFO_EXTENSION));
+        $allowed = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
+        if (!in_array($ext, $allowed, true)) {
+            return '';
+        }
+        $filename = $prefix . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
+        if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $dir . $filename)) {
+            return 'assets/uploads/' . $filename;
+        }
+        return '';
+    }
+
+    /**
+     * Pastikan kolom & tabel tambahan (revisi Peminjaman Ruang, HBS, No HP, Bisa Dipinjam) tersedia
+     */
+    public static function ensureExtendedSchema()
+    {
+        if (!empty($_SESSION['schema_v2_ok'])) {
+            return;
+        }
+        $db = Database::getInstance();
+        $isMysql = ($db->driver() === 'mysql');
+        $pkDef = $isMysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+        $tsDef = $isMysql ? 'DATETIME DEFAULT CURRENT_TIMESTAMP' : 'DATETIME DEFAULT CURRENT_TIMESTAMP';
+
+        $tryAlter = [
+            "ALTER TABLE assets ADD COLUMN bisa_dipinjam VARCHAR(20) NOT NULL DEFAULT 'HARIAN'",
+            "ALTER TABLE loans ADD COLUMN no_hp VARCHAR(40) DEFAULT ''",
+        ];
+        foreach ($tryAlter as $sql) {
+            try {
+                $db->execute($sql);
+            } catch (Exception $e) {
+                // Kolom sudah ada
+            }
+        }
+
+        $db->execute("CREATE TABLE IF NOT EXISTS room_loans (
+            id {$pkDef},
+            pinjam_ruang_id VARCHAR(40) NOT NULL UNIQUE,
+            tanggal_pinjam DATE NOT NULL,
+            ruangan VARCHAR(150) NOT NULL,
+            nama_peminjam VARCHAR(150) NOT NULL,
+            unit_peminjam VARCHAR(120) DEFAULT '',
+            no_hp VARCHAR(40) DEFAULT '',
+            jam_mulai VARCHAR(10) DEFAULT '07:00',
+            jam_selesai VARCHAR(10) DEFAULT '15:00',
+            tujuan TEXT,
+            status_pinjam VARCHAR(40) NOT NULL DEFAULT 'DIPINJAM',
+            tanggal_selesai DATE DEFAULT NULL,
+            persetujuan_oleh VARCHAR(150) DEFAULT '',
+            catatan TEXT,
+            created_at {$tsDef}
+        )");
+
+        $db->execute("CREATE TABLE IF NOT EXISTS consumables (
+            id {$pkDef},
+            hbs_id VARCHAR(40) NOT NULL UNIQUE,
+            nama_barang VARCHAR(200) NOT NULL,
+            kategori VARCHAR(100) DEFAULT 'ATK / Habis Pakai',
+            satuan VARCHAR(50) DEFAULT 'Pcs',
+            stok_saat_ini INT NOT NULL DEFAULT 0,
+            stok_minimum INT NOT NULL DEFAULT 5,
+            lokasi_simpan VARCHAR(150) DEFAULT 'Gudang Sarpras',
+            catatan TEXT,
+            created_at {$tsDef}
+        )");
+
+        $db->execute("CREATE TABLE IF NOT EXISTS consumable_logs (
+            id {$pkDef},
+            transaksi_id VARCHAR(40) NOT NULL UNIQUE,
+            hbs_id VARCHAR(40) NOT NULL,
+            tipe VARCHAR(20) NOT NULL,
+            tanggal DATE NOT NULL,
+            jumlah INT NOT NULL DEFAULT 1,
+            sumber_dana VARCHAR(100) DEFAULT '',
+            penerima_pemakai VARCHAR(150) DEFAULT '',
+            kategori_pemakai VARCHAR(50) DEFAULT '',
+            unit_pemakai VARCHAR(120) DEFAULT '',
+            keperluan TEXT,
+            catatan TEXT,
+            created_at {$tsDef}
+        )");
+
+        $_SESSION['schema_v2_ok'] = true;
+    }
+}
