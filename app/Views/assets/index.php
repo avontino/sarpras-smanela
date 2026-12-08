@@ -56,6 +56,9 @@
         <input type="file" name="csv_file" accept=".csv,text/csv" required class="text-xs bg-white px-3 py-2 rounded-xl border border-amber-200">
         <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Upload &amp; Import</button>
     </div>
+    <div class="mt-3 text-[11px] text-amber-900 bg-amber-100/70 p-2.5 rounded-xl">
+        <b>Panduan singkat kolom:</b> <code>Kondisi</code> diisi <i>BAIK / RUSAK RINGAN / RUSAK SEDANG / RUSAK BERAT</i> • <code>Bisa_Dipinjam</code> diisi <i>HARIAN / KHUSUS / TIDAK</i> • <code>Tanggal_Perolehan</code> format <i>YYYY-MM-DD</i> (contoh: <?= date('Y-m-d') ?>). Hapus baris contoh sebelum upload atau biarkan jika hanya untuk tes.
+    </div>
 </form>
 <?php endif; ?>
 

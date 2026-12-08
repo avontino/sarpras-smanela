@@ -140,7 +140,9 @@ class ConsumableController
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, ['Kode_HBS', 'Nama_Barang', 'Kategori', 'Satuan', 'Stok_Awal', 'Stok_Minimum', 'Lokasi_Simpan', 'Catatan']);
-        fputcsv($out, ['', 'Spidol Snowman Biru', 'ATK / Habis Pakai', 'Pcs', '20', '5', 'Gudang Sarpras', 'Pengadaan BOS']);
+        fputcsv($out, ['', 'Spidol Boardmarker Hitam', 'ATK / Habis Pakai', 'Pcs', '24', '10', 'Gudang Sarpras', 'Pengadaan BOS']);
+        fputcsv($out, ['', 'Kertas HVS A4 70gr', 'ATK / Habis Pakai', 'Rim', '15', '5', 'Ruang TU', 'Untuk cetak administrasi']);
+        fputcsv($out, ['', 'Sabun Cuci Tangan', 'Kebersihan', 'Botol', '12', '4', 'Gudang Sarpras', 'Stok kebersihan kelas']);
         fclose($out);
         exit;
     }

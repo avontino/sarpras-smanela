@@ -272,7 +272,9 @@ class AssetController
         $out = fopen('php://output', 'w');
         fwrite($out, "\xEF\xBB\xBF");
         fputcsv($out, ['Asset_ID', 'Kode_Inventaris', 'Nama_Barang', 'Kategori', 'Merek', 'Spesifikasi', 'Nomor_Seri', 'Tanggal_Perolehan', 'Sumber_Perolehan', 'Sumber_Dana', 'Lokasi', 'PIC', 'Jumlah', 'Satuan', 'Nilai_Perolehan', 'Kondisi', 'Bisa_Dipinjam', 'Catatan']);
-        fputcsv($out, ['', 'INV-001', 'Proyektor Epson EB-X500', 'Elektronik', 'Epson', '3600 Lumens HDMI', 'SN123456', date('Y-m-d'), 'Pembelian', 'BOS', 'Ruang Kelas X1', 'Staf Sarpras', '1', 'Unit', '6500000', 'BAIK', 'HARIAN', 'Boleh dipinjam harian']);
+        fputcsv($out, ['', 'INV-001', 'Proyektor Epson EB-X500', 'Elektronik', 'Epson', '3600 Lumens HDMI', 'SN123456', date('Y-m-d'), 'Pembelian', 'BOS', 'Ruang TU', 'Staf Sarpras', '1', 'Unit', '6500000', 'BAIK', 'HARIAN', 'Contoh barang pinjaman harian']);
+        fputcsv($out, ['', 'INV-002', 'Speaker Portable Wireless', 'Elektronik', 'Baretone', '15 Inch Bluetooth + 2 Mic', 'SN789012', date('Y-m-d'), 'Pembelian', 'Komite', 'Ruang TU', 'Staf Sarpras', '1', 'Unit', '3200000', 'BAIK', 'HARIAN', 'Contoh barang pinjaman harian']);
+        fputcsv($out, ['', 'INV-003', 'Meja & Kursi Siswa', 'Mebelair', 'Olympic', 'Kayu Jati / Besi', '-', date('Y-m-d'), 'Pembelian', 'BOS', 'Ruang Kelas X1', 'Wali Kelas X1', '36', 'Set', '450000', 'BAIK', 'TIDAK', 'Contoh aset tetap ruangan (tidak dipinjamkan)']);
         fclose($out);
         exit;
     }
