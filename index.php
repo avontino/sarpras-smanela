@@ -5,6 +5,7 @@ require_once __DIR__ . '/app/Core/Database.php';
 require_once __DIR__ . '/app/Core/Auth.php';
 require_once __DIR__ . '/app/Core/View.php';
 require_once __DIR__ . '/app/Core/AssetSync.php';
+require_once __DIR__ . '/app/Core/SimpleXlsx.php';
 
 require_once __DIR__ . '/app/Controllers/AuthController.php';
 require_once __DIR__ . '/app/Controllers/DashboardController.php';

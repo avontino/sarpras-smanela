@@ -252,31 +252,20 @@ class AssetController
         $db = Database::getInstance();
         $rows = $db->fetchAll("SELECT asset_id, kode_inventaris, nama_barang, kategori, merek, spesifikasi, nomor_seri, tanggal_perolehan, sumber_perolehan, sumber_dana, lokasi_terkini, pic_terkini, jumlah, satuan, nilai_perolehan, kondisi_terkini, status_operasional, bisa_dipinjam, catatan FROM assets ORDER BY asset_id ASC");
 
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="master_aset_' . date('Ymd_His') . '.csv"');
-        $out = fopen('php://output', 'w');
-        fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['Asset_ID', 'Kode_Inventaris', 'Nama_Barang', 'Kategori', 'Merek', 'Spesifikasi', 'Nomor_Seri', 'Tanggal_Perolehan', 'Sumber_Perolehan', 'Sumber_Dana', 'Lokasi', 'PIC', 'Jumlah', 'Satuan', 'Nilai_Perolehan', 'Kondisi', 'Status_Operasional', 'Bisa_Dipinjam', 'Catatan']);
-        foreach ($rows as $r) {
-            fputcsv($out, array_values($r));
-        }
-        fclose($out);
-        exit;
+        $headers = ['Asset_ID', 'Kode_Inventaris', 'Nama_Barang', 'Kategori', 'Merek', 'Spesifikasi', 'Nomor_Seri', 'Tanggal_Perolehan', 'Sumber_Perolehan', 'Sumber_Dana', 'Lokasi', 'PIC', 'Jumlah', 'Satuan', 'Nilai_Perolehan', 'Kondisi', 'Status_Operasional', 'Bisa_Dipinjam', 'Catatan'];
+        SimpleXlsx::download('master_aset_' . date('Ymd_His') . '.xlsx', $headers, $rows);
     }
 
     public function downloadTemplate()
     {
         Auth::requireRole(['admin']);
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="template_import_aset_smanela.csv"');
-        $out = fopen('php://output', 'w');
-        fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['Asset_ID', 'Kode_Inventaris', 'Nama_Barang', 'Kategori', 'Merek', 'Spesifikasi', 'Nomor_Seri', 'Tanggal_Perolehan', 'Sumber_Perolehan', 'Sumber_Dana', 'Lokasi', 'PIC', 'Jumlah', 'Satuan', 'Nilai_Perolehan', 'Kondisi', 'Bisa_Dipinjam', 'Catatan']);
-        fputcsv($out, ['', 'INV-001', 'Proyektor Epson EB-X500', 'Elektronik', 'Epson', '3600 Lumens HDMI', 'SN123456', date('Y-m-d'), 'Pembelian', 'BOS', 'Ruang TU', 'Staf Sarpras', '1', 'Unit', '6500000', 'BAIK', 'HARIAN', 'Contoh barang pinjaman harian']);
-        fputcsv($out, ['', 'INV-002', 'Speaker Portable Wireless', 'Elektronik', 'Baretone', '15 Inch Bluetooth + 2 Mic', 'SN789012', date('Y-m-d'), 'Pembelian', 'Komite', 'Ruang TU', 'Staf Sarpras', '1', 'Unit', '3200000', 'BAIK', 'HARIAN', 'Contoh barang pinjaman harian']);
-        fputcsv($out, ['', 'INV-003', 'Meja & Kursi Siswa', 'Mebelair', 'Olympic', 'Kayu Jati / Besi', '-', date('Y-m-d'), 'Pembelian', 'BOS', 'Ruang Kelas X1', 'Wali Kelas X1', '36', 'Set', '450000', 'BAIK', 'TIDAK', 'Contoh aset tetap ruangan (tidak dipinjamkan)']);
-        fclose($out);
-        exit;
+        $headers = ['Asset_ID', 'Kode_Inventaris', 'Nama_Barang', 'Kategori', 'Merek', 'Spesifikasi', 'Nomor_Seri', 'Tanggal_Perolehan', 'Sumber_Perolehan', 'Sumber_Dana', 'Lokasi', 'PIC', 'Jumlah', 'Satuan', 'Nilai_Perolehan', 'Kondisi', 'Bisa_Dipinjam', 'Catatan'];
+        $rows = [
+            ['', 'INV-001', 'Proyektor Epson EB-X500', 'Elektronik', 'Epson', '3600 Lumens HDMI', 'SN123456', date('Y-m-d'), 'Pembelian', 'BOS', 'Ruang TU', 'Staf Sarpras', 1, 'Unit', 6500000, 'BAIK', 'HARIAN', 'Contoh barang pinjaman harian'],
+            ['', 'INV-002', 'Speaker Portable Wireless', 'Elektronik', 'Baretone', '15 Inch Bluetooth + 2 Mic', 'SN789012', date('Y-m-d'), 'Pembelian', 'Komite', 'Ruang TU', 'Staf Sarpras', 1, 'Unit', 3200000, 'BAIK', 'HARIAN', 'Contoh barang pinjaman harian'],
+            ['', 'INV-003', 'Meja & Kursi Siswa', 'Mebelair', 'Olympic', 'Kayu Jati / Besi', '-', date('Y-m-d'), 'Pembelian', 'BOS', 'Ruang Kelas X1', 'Wali Kelas X1', 36, 'Set', 450000, 'BAIK', 'TIDAK', 'Contoh aset tetap ruangan (tidak dipinjamkan)'],
+        ];
+        SimpleXlsx::download('template_import_aset_smanela.xlsx', $headers, $rows);
     }
 
     public function importCsv()
@@ -284,30 +273,24 @@ class AssetController
         Auth::requireRole(['admin']);
         Auth::verifyCsrf();
         if (empty($_FILES['csv_file']['tmp_name']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
-            View::flash('error', 'Pilih file CSV yang valid untuk diimpor.');
+            View::flash('error', 'Pilih file Excel (.xlsx) atau CSV yang valid untuk diimpor.');
             header('Location: ' . View::url('assets'));
             exit;
         }
 
-        $content = file_get_contents($_FILES['csv_file']['tmp_name']);
-        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
-        $lines = preg_split("/\r\n|\n|\r/", $content);
-        if (count($lines) < 2) {
-            View::flash('error', 'File CSV kosong atau hanya berisi header.');
+        $rows = SimpleXlsx::parseFile($_FILES['csv_file']['tmp_name'], $_FILES['csv_file']['name']);
+        if (count($rows) < 2) {
+            View::flash('error', 'File kosong atau hanya berisi header.');
             header('Location: ' . View::url('assets'));
             exit;
         }
 
-        $delim = (substr_count($lines[0], ';') > substr_count($lines[0], ',')) ? ';' : ',';
         $db = Database::getInstance();
         $imported = 0;
         $skipped = 0;
 
-        for ($i = 1; $i < count($lines); $i++) {
-            if (trim($lines[$i]) === '') {
-                continue;
-            }
-            $cols = str_getcsv($lines[$i], $delim);
+        for ($i = 1; $i < count($rows); $i++) {
+            $cols = $rows[$i];
             $nama = trim(isset($cols[2]) ? $cols[2] : '');
             if ($nama === '') {
                 $skipped++;
@@ -325,9 +308,7 @@ class AssetController
                 }
             }
 
-            $tgl = trim(isset($cols[7]) ? $cols[7] : '') ?: date('Y-m-d');
-            $ts = strtotime($tgl);
-            $tglFmt = $ts ? date('Y-m-d', $ts) : date('Y-m-d');
+            $tglFmt = SimpleXlsx::parseDate(isset($cols[7]) ? $cols[7] : '');
             $tahun = (int)date('Y', strtotime($tglFmt));
             $lokasi = trim(isset($cols[10]) ? $cols[10] : '') ?: 'Gudang';
             $pic = trim(isset($cols[11]) ? $cols[11] : '') ?: 'Staf Sarpras';

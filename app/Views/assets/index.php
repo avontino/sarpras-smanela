@@ -27,11 +27,11 @@
 
     <div class="flex flex-wrap gap-2">
         <a href="<?= View::url('assets/export') ?>" class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">
-            Export CSV
+            Export Excel (.xlsx)
         </a>
         <?php if (Auth::hasRole(['admin'])): ?>
             <button type="button" @click="showImport = !showImport" class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 shadow-sm">
-                Import CSV
+                Import Excel (.xlsx)
             </button>
             <a href="<?= View::url('assets/create') ?>" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm">
                 + Tambah Aset
@@ -45,15 +45,15 @@
     <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <div>
-            <h3 class="text-sm font-bold text-amber-900">Import Massal Data Master Aset (CSV / Excel)</h3>
-            <p class="text-xs text-amber-800">Isi data di Excel lalu simpan sebagai <b>CSV (Comma/Semicolon Delimited)</b>. Kosongkan kolom Asset_ID agar dibuat otomatis.</p>
+            <h3 class="text-sm font-bold text-amber-900">Import Massal Data Master Aset (Excel .xlsx / .csv)</h3>
+            <p class="text-xs text-amber-800">Download template Excel di samping, isi data di Microsoft Excel, lalu langsung upload file <b>.xlsx</b> (atau .csv). Kosongkan kolom Asset_ID agar dibuat otomatis.</p>
         </div>
         <a href="<?= View::url('assets/template') ?>" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100">
-            Download Template CSV
+            Download Template (.xlsx)
         </a>
     </div>
     <div class="flex flex-wrap items-center gap-3">
-        <input type="file" name="csv_file" accept=".csv,text/csv" required class="text-xs bg-white px-3 py-2 rounded-xl border border-amber-200">
+        <input type="file" name="csv_file" accept=".xlsx,.csv" required class="text-xs bg-white px-3 py-2 rounded-xl border border-amber-200">
         <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Upload &amp; Import</button>
     </div>
     <div class="mt-3 text-[11px] text-amber-900 bg-amber-100/70 p-2.5 rounded-xl">

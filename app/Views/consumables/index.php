@@ -11,11 +11,11 @@
 
         <div class="flex flex-wrap gap-2">
             <a href="<?= View::url('consumables/export') ?>" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm">
-                Export CSV
+                Export Excel (.xlsx)
             </a>
             <?php if (Auth::hasRole(['admin'])): ?>
                 <button @click="modal = (modal === 'import' ? '' : 'import')" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm">
-                    Import CSV
+                    Import Excel (.xlsx)
                 </button>
             <?php endif; ?>
             <?php if (Auth::hasRole(['admin', 'technician'])): ?>
@@ -40,15 +40,15 @@
             <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
                 <div>
-                    <h3 class="text-sm font-bold text-sky-900">Import Massal Barang Habis Pakai (CSV)</h3>
-                    <p class="text-xs text-sky-800">Download template, isi di Excel, lalu simpan sebagai CSV.</p>
+                    <h3 class="text-sm font-bold text-sky-900">Import Massal Barang Habis Pakai (Excel .xlsx / .csv)</h3>
+                    <p class="text-xs text-sky-800">Download template Excel, isi di Microsoft Excel, lalu langsung upload file <b>.xlsx</b> (atau .csv).</p>
                 </div>
                 <a href="<?= View::url('consumables/template') ?>" class="px-3 py-1.5 rounded-lg bg-white border border-sky-300 text-sky-900 text-xs font-semibold hover:bg-sky-100">
-                    Download Template CSV
+                    Download Template (.xlsx)
                 </a>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-                <input type="file" name="csv_file" accept=".csv,text/csv" required class="text-xs bg-white px-3 py-2 rounded-xl border border-sky-200">
+                <input type="file" name="csv_file" accept=".xlsx,.csv" required class="text-xs bg-white px-3 py-2 rounded-xl border border-sky-200">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Upload &amp; Import</button>
             </div>
         </form>

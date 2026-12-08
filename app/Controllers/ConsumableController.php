@@ -120,31 +120,20 @@ class ConsumableController
         Auth::requireRole(['admin', 'principal', 'technician']);
         $db = Database::getInstance();
         $rows = $db->fetchAll("SELECT hbs_id, nama_barang, kategori, satuan, stok_saat_ini, stok_minimum, lokasi_simpan, catatan FROM consumables ORDER BY hbs_id ASC");
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="stok_hbs_' . date('Ymd_His') . '.csv"');
-        $out = fopen('php://output', 'w');
-        fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['Kode_HBS', 'Nama_Barang', 'Kategori', 'Satuan', 'Stok_Saat_Ini', 'Stok_Minimum', 'Lokasi_Simpan', 'Catatan']);
-        foreach ($rows as $r) {
-            fputcsv($out, array_values($r));
-        }
-        fclose($out);
-        exit;
+        $headers = ['Kode_HBS', 'Nama_Barang', 'Kategori', 'Satuan', 'Stok_Saat_Ini', 'Stok_Minimum', 'Lokasi_Simpan', 'Catatan'];
+        SimpleXlsx::download('stok_hbs_' . date('Ymd_His') . '.xlsx', $headers, $rows);
     }
 
     public function downloadTemplate()
     {
         Auth::requireRole(['admin']);
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="template_import_hbs_smanela.csv"');
-        $out = fopen('php://output', 'w');
-        fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, ['Kode_HBS', 'Nama_Barang', 'Kategori', 'Satuan', 'Stok_Awal', 'Stok_Minimum', 'Lokasi_Simpan', 'Catatan']);
-        fputcsv($out, ['', 'Spidol Boardmarker Hitam', 'ATK / Habis Pakai', 'Pcs', '24', '10', 'Gudang Sarpras', 'Pengadaan BOS']);
-        fputcsv($out, ['', 'Kertas HVS A4 70gr', 'ATK / Habis Pakai', 'Rim', '15', '5', 'Ruang TU', 'Untuk cetak administrasi']);
-        fputcsv($out, ['', 'Sabun Cuci Tangan', 'Kebersihan', 'Botol', '12', '4', 'Gudang Sarpras', 'Stok kebersihan kelas']);
-        fclose($out);
-        exit;
+        $headers = ['Kode_HBS', 'Nama_Barang', 'Kategori', 'Satuan', 'Stok_Awal', 'Stok_Minimum', 'Lokasi_Simpan', 'Catatan'];
+        $rows = [
+            ['', 'Spidol Boardmarker Hitam', 'ATK / Habis Pakai', 'Pcs', 24, 10, 'Gudang Sarpras', 'Pengadaan BOS'],
+            ['', 'Kertas HVS A4 70gr', 'ATK / Habis Pakai', 'Rim', 15, 5, 'Ruang TU', 'Untuk cetak administrasi'],
+            ['', 'Sabun Cuci Tangan', 'Kebersihan', 'Botol', 12, 4, 'Gudang Sarpras', 'Stok kebersihan kelas'],
+        ];
+        SimpleXlsx::download('template_import_hbs_smanela.xlsx', $headers, $rows);
     }
 
     public function importCsv()
@@ -152,25 +141,20 @@ class ConsumableController
         Auth::requireRole(['admin']);
         Auth::verifyCsrf();
         if (empty($_FILES['csv_file']['tmp_name']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
-            View::flash('error', 'Pilih file CSV yang valid.');
+            View::flash('error', 'Pilih file Excel (.xlsx) atau CSV yang valid.');
             header('Location: ' . View::url('consumables'));
             exit;
         }
-        $content = preg_replace('/^\xEF\xBB\xBF/', '', file_get_contents($_FILES['csv_file']['tmp_name']));
-        $lines = preg_split("/\r\n|\n|\r/", $content);
-        if (count($lines) < 2) {
-            View::flash('error', 'File CSV kosong.');
+        $rows = SimpleXlsx::parseFile($_FILES['csv_file']['tmp_name'], $_FILES['csv_file']['name']);
+        if (count($rows) < 2) {
+            View::flash('error', 'File kosong.');
             header('Location: ' . View::url('consumables'));
             exit;
         }
-        $delim = (substr_count($lines[0], ';') > substr_count($lines[0], ',')) ? ';' : ',';
         $db = Database::getInstance();
         $imported = 0;
-        for ($i = 1; $i < count($lines); $i++) {
-            if (trim($lines[$i]) === '') {
-                continue;
-            }
-            $cols = str_getcsv($lines[$i], $delim);
+        for ($i = 1; $i < count($rows); $i++) {
+            $cols = $rows[$i];
             $nama = trim(isset($cols[1]) ? $cols[1] : '');
             if ($nama === '') {
                 continue;
