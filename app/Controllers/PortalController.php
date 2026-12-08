@@ -12,6 +12,7 @@ class PortalController
         $availAssets = $db->fetchAll("SELECT asset_id, kode_inventaris, nama_barang, lokasi_terkini, bisa_dipinjam FROM assets WHERE status_operasional = 'TERSEDIA' AND bisa_dipinjam <> 'TIDAK' ORDER BY CASE WHEN bisa_dipinjam = 'HARIAN' THEN 0 ELSE 1 END, nama_barang");
         $allAssets = $db->fetchAll("SELECT asset_id, kode_inventaris, nama_barang, lokasi_terkini FROM assets WHERE status_operasional <> 'DIHAPUS' ORDER BY nama_barang");
         $rooms = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = 'RUANGAN' AND status_aktif = 'AKTIF' ORDER BY name");
+        $classes = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = 'KELAS' AND status_aktif = 'AKTIF' ORDER BY id");
 
         $recentLoans = $db->fetchAll("SELECT l.pinjam_id, l.tanggal_pinjam, l.nama_peminjam, l.unit_peminjam, l.no_hp, l.tanggal_rencana_kembali, l.status_pinjam, a.nama_barang FROM loans l LEFT JOIN assets a ON a.asset_id = l.asset_id ORDER BY l.id DESC LIMIT 12");
         $recentRoomLoans = $db->fetchAll("SELECT * FROM room_loans ORDER BY id DESC LIMIT 12");

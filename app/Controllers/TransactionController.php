@@ -173,12 +173,14 @@ class TransactionController
         $db = Database::getInstance();
         $items = $db->fetchAll("SELECT l.*, a.nama_barang FROM loans l LEFT JOIN assets a ON a.asset_id = l.asset_id ORDER BY l.tanggal_pinjam DESC, l.id DESC");
         $assets = $db->fetchAll("SELECT asset_id, nama_barang, lokasi_terkini, status_operasional, bisa_dipinjam FROM assets WHERE status_operasional = 'TERSEDIA' AND bisa_dipinjam <> 'TIDAK' ORDER BY CASE WHEN bisa_dipinjam = 'HARIAN' THEN 0 ELSE 1 END, nama_barang");
+        $classes = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = 'KELAS' AND status_aktif = 'AKTIF' ORDER BY id");
         $preselect = isset($_GET['asset_id']) ? trim($_GET['asset_id']) : '';
 
         View::render('transactions/loans', [
             'pageTitle' => 'Peminjaman & Pengembalian',
             'items' => $items,
             'assets' => $assets,
+            'classes' => $classes,
             'preselect' => $preselect,
         ]);
     }
@@ -328,11 +330,13 @@ class TransactionController
         $db = Database::getInstance();
         $items = $db->fetchAll("SELECT * FROM room_loans ORDER BY tanggal_pinjam DESC, id DESC");
         $rooms = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = 'RUANGAN' AND status_aktif = 'AKTIF' ORDER BY name");
+        $classes = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = 'KELAS' AND status_aktif = 'AKTIF' ORDER BY id");
 
         View::render('transactions/room_loans', [
             'pageTitle' => 'Peminjaman Ruangan',
             'items' => $items,
             'rooms' => $rooms,
+            'classes' => $classes,
         ]);
     }
 

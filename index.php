@@ -191,6 +191,9 @@ switch ($route) {
     case 'settings/user':
         (new SettingsController())->storeUser();
         break;
+    case 'settings/reset-demo':
+        if ($method === 'POST') (new SettingsController())->resetDemoData();
+        break;
 
     default:
         http_response_code(404);

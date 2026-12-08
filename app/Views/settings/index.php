@@ -6,7 +6,8 @@
     </div>
 
     <!-- SEKOLAH -->
-    <form x-show="tab==='sekolah'" method="POST" action="<?= View::url('settings/school') ?>" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-3xl grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+    <div x-show="tab==='sekolah'" class="space-y-6 max-w-3xl">
+    <form method="POST" action="<?= View::url('settings/school') ?>" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
         <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
         <div><label class="text-xs font-semibold text-slate-600">Nama Sekolah</label><input type="text" name="school_name" value="<?= View::e($school['school_name']) ?>" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
         <div><label class="text-xs font-semibold text-slate-600">NPSN</label><input type="text" name="npsn" value="<?= View::e($school['npsn']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
@@ -18,6 +19,20 @@
         <div class="sm:col-span-2"><label class="text-xs font-semibold text-slate-600">Nama Waka. Sarpras</label><input type="text" name="inventory_officer_name" value="<?= View::e($school['inventory_officer_name']) ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
         <div class="sm:col-span-2 flex justify-end"><button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold">Simpan Identitas</button></div>
     </form>
+
+    <div class="bg-rose-50 p-5 rounded-2xl border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h3 class="text-sm font-bold text-rose-900">Kosongkan Data Demo / Contoh</h3>
+            <p class="text-xs text-rose-700 mt-0.5">Menghapus seluruh data aset contoh &amp; riwayat transaksi dummy agar siap diisi data master asli SMANELA. Akun login, identitas sekolah, dan daftar ruangan/kelas (X1-XII12) tetap aman.</p>
+        </div>
+        <form method="POST" action="<?= View::url('settings/reset-demo') ?>" onsubmit="return confirm('Yakin ingin menghapus seluruh data aset & transaksi saat ini? Tindakan ini tidak bisa dibatalkan.');" class="shrink-0">
+            <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm">
+                Hapus Data Demo
+            </button>
+        </form>
+    </div>
+    </div>
 
     <!-- REFERENSI -->
     <div x-show="tab==='referensi'" style="display:none;">

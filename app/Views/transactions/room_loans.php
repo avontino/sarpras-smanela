@@ -21,7 +21,10 @@
                     <div><label class="text-xs font-semibold text-slate-600">Jam Selesai</label><input type="time" name="jam_selesai" value="15:00" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
                 </div>
                 <div><label class="text-xs font-semibold text-slate-600">Nama Peminjam</label><input type="text" name="nama_peminjam" value="<?= View::e(Auth::user()['name']) ?>" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
-                <div><label class="text-xs font-semibold text-slate-600">Kelas / Ekskul / Unit</label><input type="text" name="unit_peminjam" required placeholder="Misal: OSIS / XII IPA 1" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+                <div><label class="text-xs font-semibold text-slate-600">Kelas / Ekskul / Unit</label>
+                    <input type="text" name="unit_peminjam" list="daftarKelasRoom" required placeholder="Pilih/ketik: X1..XII12 / OSIS" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200">
+                    <datalist id="daftarKelasRoom"><?php foreach ($classes as $cl): ?><option value="<?= View::e($cl['name']) ?>"><?php endforeach; ?><option value="OSIS"><option value="Guru / Mapel"><option value="TU / Sarpras"></datalist>
+                </div>
                 <div><label class="text-xs font-semibold text-slate-600">No. HP / WhatsApp</label><input type="text" name="no_hp" required placeholder="08xxxxxxxxxx" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
                 <div class="sm:col-span-2"><label class="text-xs font-semibold text-slate-600">Keperluan / Kegiatan</label><input type="text" name="tujuan" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
                 <div><label class="text-xs font-semibold text-slate-600">Persetujuan Oleh</label><input type="text" name="persetujuan_oleh" value="Staf Sarpras" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"><input type="hidden" name="catatan" value=""></div>

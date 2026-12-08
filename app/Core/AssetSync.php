@@ -251,6 +251,38 @@ class AssetSync
             created_at {$tsDef}
         )");
 
+        // Pastikan kelas SMANELA (X1-12, XI1-12, XII1-12) tersedia & hapus kelas SMP demo
+        self::ensureSmanelaClasses($db);
+
         $_SESSION['schema_v2_ok'] = true;
+    }
+
+    public static function ensureSmanelaClasses($db = null)
+    {
+        if ($db === null) {
+            $db = Database::getInstance();
+        }
+        $hasX1 = $db->fetch("SELECT id FROM ref_items WHERE group_type = 'KELAS' AND name = 'X1' LIMIT 1");
+        if ($hasX1) {
+            return;
+        }
+        // Hapus sisa kelas SMP dari data demo
+        $db->execute("DELETE FROM ref_items WHERE group_type = 'RUANGAN' AND name IN ('Ruang Kelas 7A','Ruang Kelas 7B','Ruang Kelas 8A','Ruang Kelas 8B','Ruang Kelas 9A','Ruang Kelas 9B')");
+
+        $tingkat = ['X', 'XI', 'XII'];
+        $idx = 1;
+        foreach ($tingkat as $t) {
+            for ($n = 1; $n <= 12; $n++) {
+                $kelas = $t . $n;
+                $kodeKelas = 'KLS' . str_pad((string)$idx, 2, '0', STR_PAD_LEFT);
+                $kodeRuang = 'RGK' . str_pad((string)$idx, 2, '0', STR_PAD_LEFT);
+                $db->execute("INSERT INTO ref_items (group_type, code, name, status_aktif, notes) VALUES ('KELAS', ?, ?, 'AKTIF', 'Kelas SMANELA')", [$kodeKelas, $kelas]);
+                $existsRoom = $db->fetch("SELECT id FROM ref_items WHERE group_type = 'RUANGAN' AND name = ?", ['Ruang Kelas ' . $kelas]);
+                if (!$existsRoom) {
+                    $db->execute("INSERT INTO ref_items (group_type, code, name, status_aktif, notes) VALUES ('RUANGAN', ?, ?, 'AKTIF', 'Ruang Kelas SMANELA')", [$kodeRuang, 'Ruang Kelas ' . $kelas]);
+                }
+                $idx++;
+            }
+        }
     }
 }

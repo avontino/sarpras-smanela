@@ -73,7 +73,10 @@
         <div><label class="text-xs font-semibold text-slate-600">Jumlah Diambil *</label><input type="number" name="jumlah" value="1" min="1" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
         <div><label class="text-xs font-semibold text-slate-600">Kategori Pemakai *</label><select name="kategori_pemakai" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"><option>Guru</option><option>Siswa</option><option>Karyawan / TU</option></select></div>
         <div><label class="text-xs font-semibold text-slate-600">Nama Pemakai / Pengambil *</label><input type="text" name="penerima_pemakai" required placeholder="Nama guru / siswa / karyawan" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
-        <div><label class="text-xs font-semibold text-slate-600">Kelas / Unit *</label><input type="text" name="unit_pemakai" required placeholder="Misal: XII IPA 1 / Ruang Guru / CS" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+        <div><label class="text-xs font-semibold text-slate-600">Kelas / Unit *</label>
+            <input type="text" name="unit_pemakai" list="daftarKelasHbs" required placeholder="Pilih/ketik: X1..XII12 / Ruang Guru" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200">
+            <datalist id="daftarKelasHbs"><?php foreach ($classes as $cl): ?><option value="<?= View::e($cl['name']) ?>"><?php endforeach; ?><option value="Ruang Guru"><option value="Ruang TU"><option value="OSIS"></datalist>
+        </div>
         <div class="sm:col-span-3"><label class="text-xs font-semibold text-slate-600">Keperluan *</label><input type="text" name="keperluan" required placeholder="Misal: KBM Kelas / Cetak Soal Ujian / Kebersihan" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
         <div class="sm:col-span-3 flex justify-end gap-2">
             <button type="button" @click="modal=''" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Batal</button>

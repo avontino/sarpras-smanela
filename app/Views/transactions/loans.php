@@ -20,7 +20,10 @@
                     </select>
                 </div>
                 <div><label class="text-xs font-semibold text-slate-600">Nama Peminjam</label><input type="text" name="nama_peminjam" value="<?= View::e(Auth::user()['name']) ?>" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
-                <div><label class="text-xs font-semibold text-slate-600">Kelas / Unit</label><input type="text" name="unit_peminjam" value="<?= View::e(Auth::user()['unit_name']) ?>" required placeholder="Misal: XI IPA 2 / OSIS" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
+                <div><label class="text-xs font-semibold text-slate-600">Kelas / Unit</label>
+                    <input type="text" name="unit_peminjam" list="daftarKelasLoans" value="<?= View::e(Auth::user()['unit_name']) ?>" required placeholder="Pilih/ketik: X1..XII12 / OSIS" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200">
+                    <datalist id="daftarKelasLoans"><?php foreach ($classes as $cl): ?><option value="<?= View::e($cl['name']) ?>"><?php endforeach; ?><option value="OSIS"><option value="Guru / Mapel"><option value="TU / Sarpras"></datalist>
+                </div>
                 <div><label class="text-xs font-semibold text-slate-600">No. HP / WhatsApp</label><input type="text" name="no_hp" required placeholder="08xxxxxxxxxx" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
                 <div><label class="text-xs font-semibold text-slate-600">Tanggal Pinjam</label><input type="date" name="tanggal_pinjam" value="<?= date('Y-m-d') ?>" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>
                 <div><label class="text-xs font-semibold text-slate-600">Rencana Kembali</label><input type="date" name="tanggal_rencana_kembali" value="<?= date('Y-m-d') ?>" required class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200"></div>

@@ -84,4 +84,25 @@ class SettingsController
         header('Location: ' . View::url('settings') . '#users');
         exit;
     }
+
+    public function resetDemoData()
+    {
+        Auth::requireRole(['admin']);
+        Auth::verifyCsrf();
+        $db = Database::getInstance();
+
+        $tables = [
+            'assets', 'inbounds', 'mutations', 'loans', 'room_loans',
+            'damages', 'maintenance_schedules', 'maintenance_logs',
+            'stock_opnames', 'disposals', 'procurement_plans',
+            'consumables', 'consumable_logs', 'vendors',
+        ];
+        foreach ($tables as $t) {
+            $db->execute("DELETE FROM {$t}");
+        }
+
+        View::flash('success', 'Seluruh data contoh/demo berhasil dikosongkan. Sistem siap untuk entry data master SMANELA!');
+        header('Location: ' . View::url('settings'));
+        exit;
+    }
 }

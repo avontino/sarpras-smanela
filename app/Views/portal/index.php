@@ -33,6 +33,10 @@
     <?php endif; ?>
 
     <!-- Modal / Box Scanner QR Barcode -->
+    <datalist id="daftarKelasSmanela">
+        <?php foreach ($classes as $cl): ?><option value="<?= View::e($cl['name']) ?>"><?php endforeach; ?>
+        <option value="OSIS"><option value="MPK"><option value="Guru / Mapel"><option value="TU / Sarpras">
+    </datalist>
     <div x-show="showScanner" style="display:none;" class="mb-5 bg-white p-4 rounded-2xl border-2 border-indigo-200 shadow-md">
         <div class="flex items-center justify-between mb-2">
             <div class="text-sm font-bold text-slate-900">Scan QR / Barcode pada Barang</div>
@@ -89,7 +93,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Unit / Ekskul *</label>
-                <input type="text" name="unit_peminjam" required placeholder="Misal: XII IPA 1 / Lab IPA / OSIS" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input type="text" name="unit_peminjam" list="daftarKelasSmanela" required placeholder="Pilih/ketik: X1..XII12 / OSIS" class="w-full px-3 py-2 rounded-xl border border-slate-200">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp *</label>
@@ -143,7 +147,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Ekskul / Unit *</label>
-                <input type="text" name="unit_peminjam" required placeholder="Misal: OSIS / Pramuka / XII IPS 2" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                <input type="text" name="unit_peminjam" list="daftarKelasSmanela" required placeholder="Pilih/ketik: X1..XII12 / OSIS" class="w-full px-3 py-2 rounded-xl border border-slate-200">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp *</label>

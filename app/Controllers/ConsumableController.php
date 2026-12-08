@@ -11,6 +11,7 @@ class ConsumableController
         $logs = $db->fetchAll("SELECT l.*, c.nama_barang, c.satuan FROM consumable_logs l LEFT JOIN consumables c ON c.hbs_id = l.hbs_id ORDER BY l.tanggal DESC, l.id DESC LIMIT 100");
         $funds = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = 'SUMBER_DANA' AND status_aktif = 'AKTIF' ORDER BY id");
         $units = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = 'SATUAN' AND status_aktif = 'AKTIF' ORDER BY id");
+        $classes = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = 'KELAS' AND status_aktif = 'AKTIF' ORDER BY id");
 
         View::render('consumables/index', [
             'pageTitle' => 'Barang Habis Pakai (HBS)',
@@ -18,6 +19,7 @@ class ConsumableController
             'logs' => $logs,
             'funds' => $funds,
             'units' => $units,
+            'classes' => $classes,
         ]);
     }
 
