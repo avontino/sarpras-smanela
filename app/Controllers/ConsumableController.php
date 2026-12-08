@@ -114,4 +114,91 @@ class ConsumableController
         header('Location: ' . View::url('consumables'));
         exit;
     }
+
+    public function exportCsv()
+    {
+        Auth::requireRole(['admin', 'principal', 'technician']);
+        $db = Database::getInstance();
+        $rows = $db->fetchAll("SELECT hbs_id, nama_barang, kategori, satuan, stok_saat_ini, stok_minimum, lokasi_simpan, catatan FROM consumables ORDER BY hbs_id ASC");
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="stok_hbs_' . date('Ymd_His') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Kode_HBS', 'Nama_Barang', 'Kategori', 'Satuan', 'Stok_Saat_Ini', 'Stok_Minimum', 'Lokasi_Simpan', 'Catatan']);
+        foreach ($rows as $r) {
+            fputcsv($out, array_values($r));
+        }
+        fclose($out);
+        exit;
+    }
+
+    public function downloadTemplate()
+    {
+        Auth::requireRole(['admin']);
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="template_import_hbs_smanela.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Kode_HBS', 'Nama_Barang', 'Kategori', 'Satuan', 'Stok_Awal', 'Stok_Minimum', 'Lokasi_Simpan', 'Catatan']);
+        fputcsv($out, ['', 'Spidol Snowman Biru', 'ATK / Habis Pakai', 'Pcs', '20', '5', 'Gudang Sarpras', 'Pengadaan BOS']);
+        fclose($out);
+        exit;
+    }
+
+    public function importCsv()
+    {
+        Auth::requireRole(['admin']);
+        Auth::verifyCsrf();
+        if (empty($_FILES['csv_file']['tmp_name']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+            View::flash('error', 'Pilih file CSV yang valid.');
+            header('Location: ' . View::url('consumables'));
+            exit;
+        }
+        $content = preg_replace('/^\xEF\xBB\xBF/', '', file_get_contents($_FILES['csv_file']['tmp_name']));
+        $lines = preg_split("/\r\n|\n|\r/", $content);
+        if (count($lines) < 2) {
+            View::flash('error', 'File CSV kosong.');
+            header('Location: ' . View::url('consumables'));
+            exit;
+        }
+        $delim = (substr_count($lines[0], ';') > substr_count($lines[0], ',')) ? ';' : ',';
+        $db = Database::getInstance();
+        $imported = 0;
+        for ($i = 1; $i < count($lines); $i++) {
+            if (trim($lines[$i]) === '') {
+                continue;
+            }
+            $cols = str_getcsv($lines[$i], $delim);
+            $nama = trim(isset($cols[1]) ? $cols[1] : '');
+            if ($nama === '') {
+                continue;
+            }
+            $hbsId = trim(isset($cols[0]) ? $cols[0] : '');
+            if ($hbsId === '') {
+                $hbsId = AssetSync::nextCode('consumables', 'hbs_id', 'HBS', 3);
+            } else {
+                if ($db->fetch("SELECT id FROM consumables WHERE hbs_id = ?", [$hbsId])) {
+                    continue;
+                }
+            }
+            $stok = max(0, (int)(isset($cols[4]) ? $cols[4] : 0));
+            $db->execute(
+                "INSERT INTO consumables (hbs_id, nama_barang, kategori, satuan, stok_saat_ini, stok_minimum, lokasi_simpan, catatan) VALUES (?,?,?,?,?,?,?,?)",
+                [
+                    $hbsId,
+                    $nama,
+                    trim(isset($cols[2]) ? $cols[2] : '') ?: 'ATK / Habis Pakai',
+                    trim(isset($cols[3]) ? $cols[3] : '') ?: 'Pcs',
+                    $stok,
+                    max(0, (int)(isset($cols[5]) ? $cols[5] : 5)),
+                    trim(isset($cols[6]) ? $cols[6] : '') ?: 'Gudang Sarpras',
+                    trim(isset($cols[7]) ? $cols[7] : ''),
+                ]
+            );
+            $imported++;
+        }
+        View::flash('success', "Import selesai: {$imported} jenis barang habis pakai berhasil ditambahkan.");
+        header('Location: ' . View::url('consumables'));
+        exit;
+    }
 }

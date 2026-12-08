@@ -1,3 +1,4 @@
+<div x-data="{ showImport: false }">
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
     <form method="GET" action="index.php" class="flex flex-wrap items-center gap-2">
         <input type="hidden" name="route" value="assets">
@@ -24,12 +25,39 @@
         <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-900">Filter</button>
     </form>
 
-    <?php if (Auth::hasRole(['admin'])): ?>
-        <a href="<?= View::url('assets/create') ?>" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-sm">
-            + Tambah Aset
+    <div class="flex flex-wrap gap-2">
+        <a href="<?= View::url('assets/export') ?>" class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">
+            Export CSV
         </a>
-    <?php endif; ?>
+        <?php if (Auth::hasRole(['admin'])): ?>
+            <button type="button" @click="showImport = !showImport" class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 shadow-sm">
+                Import CSV
+            </button>
+            <a href="<?= View::url('assets/create') ?>" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm">
+                + Tambah Aset
+            </a>
+        <?php endif; ?>
+    </div>
 </div>
+
+<?php if (Auth::hasRole(['admin'])): ?>
+<form x-show="showImport" style="display:none;" method="POST" enctype="multipart/form-data" action="<?= View::url('assets/import') ?>" class="bg-amber-50 p-5 rounded-2xl border border-amber-200 mb-5">
+    <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+            <h3 class="text-sm font-bold text-amber-900">Import Massal Data Master Aset (CSV / Excel)</h3>
+            <p class="text-xs text-amber-800">Isi data di Excel lalu simpan sebagai <b>CSV (Comma/Semicolon Delimited)</b>. Kosongkan kolom Asset_ID agar dibuat otomatis.</p>
+        </div>
+        <a href="<?= View::url('assets/template') ?>" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100">
+            Download Template CSV
+        </a>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+        <input type="file" name="csv_file" accept=".csv,text/csv" required class="text-xs bg-white px-3 py-2 rounded-xl border border-amber-200">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold">Upload &amp; Import</button>
+    </div>
+</form>
+<?php endif; ?>
 
 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
@@ -85,4 +113,5 @@
             </tbody>
         </table>
     </div>
+</div>
 </div>

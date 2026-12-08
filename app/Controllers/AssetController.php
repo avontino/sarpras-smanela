@@ -246,6 +246,132 @@ class AssetController
         ]);
     }
 
+    public function exportCsv()
+    {
+        Auth::requireRole(['admin', 'principal']);
+        $db = Database::getInstance();
+        $rows = $db->fetchAll("SELECT asset_id, kode_inventaris, nama_barang, kategori, merek, spesifikasi, nomor_seri, tanggal_perolehan, sumber_perolehan, sumber_dana, lokasi_terkini, pic_terkini, jumlah, satuan, nilai_perolehan, kondisi_terkini, status_operasional, bisa_dipinjam, catatan FROM assets ORDER BY asset_id ASC");
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="master_aset_' . date('Ymd_His') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Asset_ID', 'Kode_Inventaris', 'Nama_Barang', 'Kategori', 'Merek', 'Spesifikasi', 'Nomor_Seri', 'Tanggal_Perolehan', 'Sumber_Perolehan', 'Sumber_Dana', 'Lokasi', 'PIC', 'Jumlah', 'Satuan', 'Nilai_Perolehan', 'Kondisi', 'Status_Operasional', 'Bisa_Dipinjam', 'Catatan']);
+        foreach ($rows as $r) {
+            fputcsv($out, array_values($r));
+        }
+        fclose($out);
+        exit;
+    }
+
+    public function downloadTemplate()
+    {
+        Auth::requireRole(['admin']);
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="template_import_aset_smanela.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Asset_ID', 'Kode_Inventaris', 'Nama_Barang', 'Kategori', 'Merek', 'Spesifikasi', 'Nomor_Seri', 'Tanggal_Perolehan', 'Sumber_Perolehan', 'Sumber_Dana', 'Lokasi', 'PIC', 'Jumlah', 'Satuan', 'Nilai_Perolehan', 'Kondisi', 'Bisa_Dipinjam', 'Catatan']);
+        fputcsv($out, ['', 'INV-001', 'Proyektor Epson EB-X500', 'Elektronik', 'Epson', '3600 Lumens HDMI', 'SN123456', date('Y-m-d'), 'Pembelian', 'BOS', 'Ruang Kelas X1', 'Staf Sarpras', '1', 'Unit', '6500000', 'BAIK', 'HARIAN', 'Boleh dipinjam harian']);
+        fclose($out);
+        exit;
+    }
+
+    public function importCsv()
+    {
+        Auth::requireRole(['admin']);
+        Auth::verifyCsrf();
+        if (empty($_FILES['csv_file']['tmp_name']) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK) {
+            View::flash('error', 'Pilih file CSV yang valid untuk diimpor.');
+            header('Location: ' . View::url('assets'));
+            exit;
+        }
+
+        $content = file_get_contents($_FILES['csv_file']['tmp_name']);
+        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+        $lines = preg_split("/\r\n|\n|\r/", $content);
+        if (count($lines) < 2) {
+            View::flash('error', 'File CSV kosong atau hanya berisi header.');
+            header('Location: ' . View::url('assets'));
+            exit;
+        }
+
+        $delim = (substr_count($lines[0], ';') > substr_count($lines[0], ',')) ? ';' : ',';
+        $db = Database::getInstance();
+        $imported = 0;
+        $skipped = 0;
+
+        for ($i = 1; $i < count($lines); $i++) {
+            if (trim($lines[$i]) === '') {
+                continue;
+            }
+            $cols = str_getcsv($lines[$i], $delim);
+            $nama = trim(isset($cols[2]) ? $cols[2] : '');
+            if ($nama === '') {
+                $skipped++;
+                continue;
+            }
+
+            $assetId = trim(isset($cols[0]) ? $cols[0] : '');
+            if ($assetId === '') {
+                $assetId = AssetSync::nextCode('assets', 'asset_id', 'AST', 4);
+            } else {
+                $exists = $db->fetch("SELECT id FROM assets WHERE asset_id = ?", [$assetId]);
+                if ($exists) {
+                    $skipped++;
+                    continue;
+                }
+            }
+
+            $tgl = trim(isset($cols[7]) ? $cols[7] : '') ?: date('Y-m-d');
+            $ts = strtotime($tgl);
+            $tglFmt = $ts ? date('Y-m-d', $ts) : date('Y-m-d');
+            $tahun = (int)date('Y', strtotime($tglFmt));
+            $lokasi = trim(isset($cols[10]) ? $cols[10] : '') ?: 'Gudang';
+            $pic = trim(isset($cols[11]) ? $cols[11] : '') ?: 'Staf Sarpras';
+            $kondisi = strtoupper(trim(isset($cols[15]) ? $cols[15] : '')) ?: 'BAIK';
+            $bisaPinjam = strtoupper(trim(isset($cols[16]) ? $cols[16] : '')) ?: 'HARIAN';
+            if (!in_array($bisaPinjam, ['HARIAN', 'KHUSUS', 'TIDAK'], true)) {
+                $bisaPinjam = 'HARIAN';
+            }
+
+            $db->execute(
+                "INSERT INTO assets (asset_id, kode_inventaris, nama_barang, kategori, merek, spesifikasi, nomor_seri, tanggal_perolehan, tahun_perolehan, sumber_perolehan, sumber_dana, lokasi_awal, pic_awal, jumlah, satuan, nilai_perolehan, kondisi_awal, lokasi_terkini, pic_terkini, kondisi_terkini, status_operasional, bisa_dipinjam, catatan)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                [
+                    $assetId,
+                    trim(isset($cols[1]) ? $cols[1] : ''),
+                    $nama,
+                    trim(isset($cols[3]) ? $cols[3] : '') ?: 'Lainnya',
+                    trim(isset($cols[4]) ? $cols[4] : ''),
+                    trim(isset($cols[5]) ? $cols[5] : ''),
+                    trim(isset($cols[6]) ? $cols[6] : ''),
+                    $tglFmt,
+                    $tahun,
+                    trim(isset($cols[8]) ? $cols[8] : '') ?: 'Pembelian',
+                    trim(isset($cols[9]) ? $cols[9] : '') ?: 'BOS',
+                    $lokasi,
+                    $pic,
+                    max(1, (int)(isset($cols[12]) ? $cols[12] : 1)),
+                    trim(isset($cols[13]) ? $cols[13] : '') ?: 'Unit',
+                    (float)preg_replace('/[^0-9.]/', '', isset($cols[14]) ? $cols[14] : '0'),
+                    $kondisi,
+                    $lokasi,
+                    $pic,
+                    $kondisi,
+                    $kondisi === 'RUSAK BERAT' ? 'TIDAK LAYAK' : 'TERSEDIA',
+                    $bisaPinjam,
+                    trim(isset($cols[17]) ? $cols[17] : ''),
+                ]
+            );
+            $imported++;
+        }
+
+        View::flash('success', "Import selesai: {$imported} aset berhasil ditambahkan" . ($skipped > 0 ? ", {$skipped} baris dilewati (kosong/duplikat)." : '.'));
+        header('Location: ' . View::url('assets'));
+        exit;
+    }
+
     private function getRefs($db)
     {
         $groups = ['KATEGORI', 'RUANGAN', 'PIC', 'KONDISI', 'SUMBER_PEROLEHAN', 'SUMBER_DANA', 'SATUAN'];

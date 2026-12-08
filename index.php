@@ -78,6 +78,15 @@ switch ($route) {
     case 'assets/labels':
         (new AssetController())->labels();
         break;
+    case 'assets/export':
+        (new AssetController())->exportCsv();
+        break;
+    case 'assets/template':
+        (new AssetController())->downloadTemplate();
+        break;
+    case 'assets/import':
+        if ($method === 'POST') (new AssetController())->importCsv();
+        break;
 
     // Transactions
     case 'inbounds':
@@ -121,6 +130,15 @@ switch ($route) {
         break;
     case 'consumables/log':
         (new ConsumableController())->storeLog();
+        break;
+    case 'consumables/export':
+        (new ConsumableController())->exportCsv();
+        break;
+    case 'consumables/template':
+        (new ConsumableController())->downloadTemplate();
+        break;
+    case 'consumables/import':
+        if ($method === 'POST') (new ConsumableController())->importCsv();
         break;
     case 'damages':
         (new TransactionController())->damages();
