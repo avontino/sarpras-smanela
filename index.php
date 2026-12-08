@@ -191,6 +191,12 @@ switch ($route) {
     case 'settings/user':
         (new SettingsController())->storeUser();
         break;
+    case 'settings/user-update':
+        if ($method === 'POST') (new SettingsController())->updateUser();
+        break;
+    case 'settings/user-delete':
+        if ($method === 'POST') (new SettingsController())->deleteUser();
+        break;
     case 'settings/reset-demo':
         if ($method === 'POST') (new SettingsController())->resetDemoData();
         break;

@@ -85,6 +85,54 @@ class SettingsController
         exit;
     }
 
+    public function updateUser()
+    {
+        Auth::requireRole(['admin']);
+        Auth::verifyCsrf();
+        $db = Database::getInstance();
+        $id = (int)$_POST['user_id'];
+        $name = trim($_POST['name']);
+        $email = trim($_POST['email']);
+        $role = $_POST['role'];
+        $unit = trim($_POST['unit_name']);
+        $isActive = isset($_POST['is_active']) ? (int)$_POST['is_active'] : 1;
+        $pass = trim(isset($_POST['password']) ? $_POST['password'] : '');
+
+        if ($pass !== '') {
+            $hash = password_hash($pass, PASSWORD_BCRYPT);
+            $db->execute(
+                "UPDATE users SET name=?, email=?, password_hash=?, role=?, unit_name=?, is_active=? WHERE id=?",
+                [$name, $email, $hash, $role, $unit, $isActive, $id]
+            );
+        } else {
+            $db->execute(
+                "UPDATE users SET name=?, email=?, role=?, unit_name=?, is_active=? WHERE id=?",
+                [$name, $email, $role, $unit, $isActive, $id]
+            );
+        }
+
+        View::flash('success', 'Data pengguna berhasil diperbarui.');
+        header('Location: ' . View::url('settings') . '#users');
+        exit;
+    }
+
+    public function deleteUser()
+    {
+        Auth::requireRole(['admin']);
+        Auth::verifyCsrf();
+        $id = (int)$_POST['user_id'];
+        if ($id === (int)Auth::user()['id']) {
+            View::flash('error', 'Tidak bisa menghapus akun yang sedang digunakan login.');
+            header('Location: ' . View::url('settings') . '#users');
+            exit;
+        }
+        $db = Database::getInstance();
+        $db->execute("DELETE FROM users WHERE id = ?", [$id]);
+        View::flash('success', 'Pengguna berhasil dihapus.');
+        header('Location: ' . View::url('settings') . '#users');
+        exit;
+    }
+
     public function resetDemoData()
     {
         Auth::requireRole(['admin']);
