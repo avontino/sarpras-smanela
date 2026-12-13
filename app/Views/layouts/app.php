@@ -16,7 +16,7 @@ function navItem($route, $label, $iconSvg, $currRoute) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= View::e(isset($pageTitle) ? $pageTitle : 'SMART SARPRAS') ?> — SMART SARPRAS</title>
+    <title><?= View::e(isset($pageTitle) ? $pageTitle : 'SMAR MESM') ?> — SMAR MESM</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -40,8 +40,8 @@ function navItem($route, $label, $iconSvg, $currRoute) {
         <div class="h-16 flex items-center gap-3 px-5 border-b border-slate-100">
             <img src="assets/img/logo-smanela.png" alt="Logo SMANELA" class="w-9 h-9 object-contain shrink-0">
             <div>
-                <div class="font-bold text-slate-900 leading-tight">SMART SARPRAS</div>
-                <div class="text-[11px] text-slate-400">Inventaris &amp; Maintenance</div>
+                <div class="font-bold text-slate-900 leading-tight">SMAR MESM</div>
+                <div class="text-[10px] leading-tight text-slate-400">Smart Alenams Sarpras Management System</div>
             </div>
         </div>
 

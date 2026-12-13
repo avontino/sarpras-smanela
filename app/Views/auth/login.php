@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — SMART SARPRAS Sekolah</title>
+    <title>Masuk — SMAR MESM</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-slate-100 flex items-center justify-center p-4">
@@ -12,8 +12,9 @@
     <div class="flex items-center gap-3 mb-6">
         <img src="assets/img/logo-smanela.png" alt="Logo SMANELA" class="w-12 h-12 object-contain shrink-0">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">SMART SARPRAS</h1>
-            <p class="text-xs text-slate-500"><?= View::e($school ? $school['school_name'] : 'Sistem Inventaris & Maintenance Sekolah') ?></p>
+            <h1 class="text-xl font-bold text-slate-900">SMAR MESM</h1>
+            <p class="text-[11px] font-medium text-indigo-600">Smart Alenams Sarpras Management System</p>
+            <p class="text-xs text-slate-500"><?= View::e($school ? $school['school_name'] : 'SMAN 1 Lawang') ?></p>
         </div>
     </div>
 

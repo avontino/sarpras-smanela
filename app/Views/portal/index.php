@@ -15,8 +15,8 @@
         <div class="flex items-center gap-3 min-w-0">
             <img src="assets/img/logo-smanela.png" alt="Logo SMANELA" class="w-10 h-10 object-contain shrink-0">
             <div class="min-w-0">
-                <div class="font-bold text-slate-900 text-sm sm:text-base truncate">Portal Layanan Sarpras</div>
-                <div class="text-[11px] text-slate-500 truncate"><?= View::e($school['school_name']) ?></div>
+                <div class="font-bold text-slate-900 text-sm sm:text-base truncate">SMAR MESM — Portal Sarpras</div>
+                <div class="text-[11px] text-slate-500 truncate">Smart Alenams Sarpras Management System • <?= View::e($school['school_name']) ?></div>
             </div>
         </div>
         <a href="<?= View::url('login') ?>" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">

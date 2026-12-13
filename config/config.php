@@ -5,7 +5,7 @@
  */
 
 return [
-    'app_name' => 'SMART SARPRAS',
+    'app_name' => 'SMAR MESM',
     'app_version' => '1.0.0',
 
     // Pilihan driver: 'sqlite' (untuk uji coba lokal) atau 'mysql' (untuk Cloud Shared Hosting)
