@@ -114,7 +114,7 @@
 
 <script>
 new QRCode(document.getElementById("assetQr"), {
-    text: <?= json_encode($asset['asset_id']) ?>,
+    text: <?= json_encode(View::fullUrl('asset-info') . '&id=' . urlencode($asset['asset_id'])) ?>,
     width: 140,
     height: 140
 });

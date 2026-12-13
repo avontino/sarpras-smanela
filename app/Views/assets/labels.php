@@ -30,7 +30,8 @@
 
 <script>
 const labelAssets = <?= json_encode(array_column($assets, 'asset_id')) ?>;
+const baseInfoUrl = <?= json_encode(View::fullUrl('asset-info')) ?>;
 labelAssets.forEach((id, idx) => {
-    new QRCode(document.getElementById('qr_' + idx), { text: id, width: 64, height: 64 });
+    new QRCode(document.getElementById('qr_' + idx), { text: baseInfoUrl + '&id=' + encodeURIComponent(id), width: 64, height: 64 });
 });
 </script>

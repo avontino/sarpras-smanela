@@ -357,7 +357,8 @@ class AssetController
 
     private function getRefs($db)
     {
-        $groups = ['KATEGORI', 'RUANGAN', 'PIC', 'KONDISI', 'SUMBER_PEROLEHAN', 'SUMBER_DANA', 'SATUAN'];
+        AssetSync::ensureKodeInventaris($db);
+        $groups = ['KATEGORI', 'RUANGAN', 'PIC', 'KONDISI', 'SUMBER_PEROLEHAN', 'SUMBER_DANA', 'SATUAN', 'KODE_INVENTARIS'];
         $refs = [];
         foreach ($groups as $g) {
             $refs[$g] = $db->fetchAll("SELECT name FROM ref_items WHERE group_type = ? AND status_aktif = 'AKTIF' ORDER BY id", [$g]);

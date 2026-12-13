@@ -38,7 +38,7 @@
     <div x-show="tab==='referensi'" style="display:none;">
         <form method="POST" action="<?= View::url('settings/ref') ?>" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-5 grid grid-cols-1 sm:grid-cols-4 gap-3 text-sm">
             <input type="hidden" name="_csrf" value="<?= Auth::csrfToken() ?>">
-            <select name="group_type" class="px-3 py-2 rounded-xl border border-slate-200"><option>RUANGAN</option><option>PIC</option><option>KATEGORI</option><option>SUMBER_DANA</option><option>SUMBER_PEROLEHAN</option><option>SATUAN</option></select>
+            <select name="group_type" class="px-3 py-2 rounded-xl border border-slate-200"><option>KODE_INVENTARIS</option><option>RUANGAN</option><option>PIC</option><option>KATEGORI</option><option>SUMBER_DANA</option><option>SUMBER_PEROLEHAN</option><option>SATUAN</option></select>
             <input type="text" name="code" placeholder="Kode (mis. RG099)" class="px-3 py-2 rounded-xl border border-slate-200">
             <input type="text" name="name" placeholder="Nama Pilihan" required class="px-3 py-2 rounded-xl border border-slate-200">
             <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">+ Tambah Referensi</button>

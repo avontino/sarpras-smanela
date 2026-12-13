@@ -16,7 +16,13 @@
 <script>
 const scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: { width: 220, height: 220 } }, false);
 scanner.render((decodedText) => {
-    const id = decodedText.trim();
+    let id = decodedText.trim();
+    try {
+        if (id.startsWith('http')) {
+            const u = new URL(id);
+            if (u.searchParams.get('id')) id = u.searchParams.get('id');
+        }
+    } catch (e) {}
     window.location.href = <?= json_encode(View::url('assets/show')) ?> + "&id=" + encodeURIComponent(id);
 });
 </script>

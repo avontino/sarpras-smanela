@@ -22,6 +22,13 @@ class View
         return $base . '/index.php?route=' . $path;
     }
 
+    public static function fullUrl($path = '')
+    {
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+        return $scheme . '://' . $host . self::url($path);
+    }
+
     public static function render($viewName, $data = [], $layout = 'layouts/app')
     {
         extract($data);

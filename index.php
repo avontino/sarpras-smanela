@@ -43,6 +43,9 @@ switch ($route) {
     case 'portal':
         (new PortalController())->index();
         break;
+    case 'asset-info':
+        (new PortalController())->assetInfo();
+        break;
     case 'portal/loan':
         if ($method === 'POST') (new PortalController())->storeLoan();
         break;

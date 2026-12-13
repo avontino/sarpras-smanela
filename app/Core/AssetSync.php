@@ -253,8 +253,30 @@ class AssetSync
 
         // Pastikan kelas SMANELA (X1-12, XI1-12, XII1-12) tersedia & hapus kelas SMP demo
         self::ensureSmanelaClasses($db);
+        self::ensureKodeInventaris($db);
 
         $_SESSION['schema_v2_ok'] = true;
+    }
+
+    public static function ensureKodeInventaris($db = null)
+    {
+        if ($db === null) {
+            $db = Database::getInstance();
+        }
+        $has = $db->fetch("SELECT id FROM ref_items WHERE group_type = 'KODE_INVENTARIS' LIMIT 1");
+        if ($has) {
+            return;
+        }
+        $items = [
+            ['KI01', 'SAR-Alat'],
+            ['KI02', 'SAR-Bahan'],
+            ['KI03', 'SAR-Perlengkapan'],
+            ['KI04', 'PRAS-Lahan'],
+            ['KI05', 'PRAS-Bangunan'],
+        ];
+        foreach ($items as $it) {
+            $db->execute("INSERT INTO ref_items (group_type, code, name, status_aktif, notes) VALUES ('KODE_INVENTARIS', ?, ?, 'AKTIF', 'Kode Inventaris SMANELA')", [$it[0], $it[1]]);
+        }
     }
 
     public static function ensureSmanelaClasses($db = null)

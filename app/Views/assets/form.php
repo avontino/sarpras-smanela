@@ -13,7 +13,18 @@
         </div>
         <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Inventaris</label>
-            <input type="text" name="kode_inventaris" value="<?= View::e($isEdit ? $asset['kode_inventaris'] : '') ?>" required class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <select name="kode_inventaris" required class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                <?php
+                    $currKode = $isEdit ? $asset['kode_inventaris'] : '';
+                    $kodeNames = array_column($refs['KODE_INVENTARIS'], 'name');
+                    if ($isEdit && $currKode !== '' && !in_array($currKode, $kodeNames, true)) {
+                        echo '<option value="' . View::e($currKode) . '" selected>' . View::e($currKode) . '</option>';
+                    }
+                ?>
+                <?php foreach ($refs['KODE_INVENTARIS'] as $r): ?>
+                    <option value="<?= View::e($r['name']) ?>" <?= $currKode === $r['name'] ? 'selected' : '' ?>><?= View::e($r['name']) ?></option>
+                <?php endforeach; ?>
+            </select>
         </div>
         <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Barang</label>

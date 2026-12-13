@@ -146,4 +146,15 @@ class PortalController
         header('Location: ' . View::url('portal') . '&tab=status');
         exit;
     }
+
+    public function assetInfo()
+    {
+        $db = Database::getInstance();
+        AssetSync::refreshLoanStatuses();
+        $school = $db->fetch("SELECT * FROM school_configs LIMIT 1");
+        $id = trim(isset($_GET['id']) ? $_GET['id'] : '');
+        $asset = $db->fetch("SELECT * FROM assets WHERE asset_id = ?", [$id]);
+
+        require __DIR__ . '/../Views/portal/asset_info.php';
+    }
 }

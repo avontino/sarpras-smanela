@@ -310,7 +310,13 @@ function startPortalScanner(targetSelectId) {
         if (portalScanner) return;
         portalScanner = new Html5QrcodeScanner("portalReader", { fps: 10, qrbox: { width: 220, height: 220 } }, false);
         portalScanner.render((decodedText) => {
-            const code = decodedText.trim();
+            let code = decodedText.trim();
+            try {
+                if (code.startsWith('http')) {
+                    const u = new URL(code);
+                    if (u.searchParams.get('id')) code = u.searchParams.get('id');
+                }
+            } catch (e) {}
             const sel = document.getElementById(root.scanTarget);
             let found = false;
             for (let i = 0; i < sel.options.length; i++) {
