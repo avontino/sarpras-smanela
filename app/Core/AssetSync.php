@@ -254,8 +254,47 @@ class AssetSync
         // Pastikan kelas SMANELA (X1-12, XI1-12, XII1-12) tersedia & hapus kelas SMP demo
         self::ensureSmanelaClasses($db);
         self::ensureKodeInventaris($db);
+        self::ensureSmanelaRooms($db);
 
         $_SESSION['schema_v2_ok'] = true;
+    }
+
+    public static function ensureSmanelaRooms($db = null)
+    {
+        if ($db === null) {
+            $db = Database::getInstance();
+        }
+        $hasNew = $db->fetch("SELECT id FROM ref_items WHERE group_type = 'RUANGAN' AND name = 'Kebun SIKAP Lantai IV' LIMIT 1");
+        if ($hasNew) {
+            return;
+        }
+        $toDelete = ['Lab IPS', 'Lab Komputer', 'Laboratorium Komputer', 'Ruang Ibadah', 'Lapangan Olahraga'];
+        foreach ($toDelete as $rm) {
+            $db->execute("DELETE FROM ref_items WHERE group_type = 'RUANGAN' AND name = ?", [$rm]);
+        }
+        $toAdd = [
+            'Pos Keamanan', 'Ruang Lobby', 'Ruang Piket', 'Ruang OB/CS',
+            'Gudang Sarpras A', 'Gudang Sarpras B', 'Gudang Sarpras C',
+            'Gudang Perpustakaan', 'Gudang TU', 'Gudang Olahraga',
+            'Toilet Siswa', 'Toilet Siswi', 'Toilet Guru/Karyawan/Tamu',
+            'Parkir Guru/Karyawan/Tamu', 'Ruang Server', 'Ruang Branding',
+            'Ruang Seni', 'Ruang Budaya', 'Ruang Puspita', 'Ruang MPK',
+            'Ruang Musik', 'Ruang Karawitan', 'Masjid Utama', 'Masjid Lama',
+            'Ruang Kristen/Serbaguna', 'Ruang Katolik/Hindu', 'Ruang Auditorium',
+            'Koperasi Siswa', 'Koperasi Guru', 'Dapur Karyawan', 'Dapur Guru',
+            'Lab. Komputer 1/Bahasa', 'Lab. Komputer 2-3', 'Lab. Komputer 4-5', 'Lab. Komputer 6',
+            'Lab. Biologi', 'Lab. Fisika', 'Lab. Kimia', 'Kebun SIKAP Lantai IV',
+            'Ruang Korlakbid', 'Ruang Waka. Kurikulum', 'Lapangan Voli', 'Lapangan Basket',
+        ];
+        $idx = 1;
+        foreach ($toAdd as $rm) {
+            $exists = $db->fetch("SELECT id FROM ref_items WHERE group_type = 'RUANGAN' AND name = ? LIMIT 1", [$rm]);
+            if (!$exists) {
+                $code = 'RGS' . str_pad((string)$idx, 2, '0', STR_PAD_LEFT);
+                $db->execute("INSERT INTO ref_items (group_type, code, name, status_aktif, notes) VALUES ('RUANGAN', ?, ?, 'AKTIF', 'Ruang SMANELA')", [$code, $rm]);
+            }
+            $idx++;
+        }
     }
 
     public static function ensureKodeInventaris($db = null)
