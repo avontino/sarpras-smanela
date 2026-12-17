@@ -67,38 +67,43 @@ class MaintenanceController
         $db = Database::getInstance();
         $assetId = trim($_POST['asset_id']);
         $code = AssetSync::nextCode('maintenance_logs', 'maintenance_id', 'MTN', 3);
-        $jasa = (float)$_POST['biaya_jasa'];
-        $part = (float)$_POST['biaya_sparepart'];
-        $total = $jasa + $part;
-        $vendorId = trim($_POST['vendor_id']);
+        $biaya = isset($_POST['biaya_total']) ? (float)$_POST['biaya_total'] : ((float)(isset($_POST['biaya_jasa']) ? $_POST['biaya_jasa'] : 0) + (float)(isset($_POST['biaya_sparepart']) ? $_POST['biaya_sparepart'] : 0));
+        $vendorId = trim(isset($_POST['vendor_id']) ? $_POST['vendor_id'] : '');
         $vendor = $vendorId ? $db->fetch("SELECT nama_vendor FROM vendors WHERE vendor_id = ?", [$vendorId]) : null;
-        $namaVendor = $vendor ? $vendor['nama_vendor'] : trim($_POST['nama_vendor']);
-        $status = $_POST['status_pekerjaan'] ?: 'SELESAI';
-        $tgl = $_POST['tanggal_mt'] ?: date('Y-m-d');
+        $namaVendor = $vendor ? $vendor['nama_vendor'] : (trim(isset($_POST['nama_vendor']) ? $_POST['nama_vendor'] : '') ?: 'Internal');
+        $status = !empty($_POST['status_pekerjaan']) ? $_POST['status_pekerjaan'] : 'SELESAI';
+        $tglMulai = !empty($_POST['tanggal_mt']) ? $_POST['tanggal_mt'] : date('Y-m-d');
+        $tglSelesai = !empty($_POST['tanggal_selesai']) ? $_POST['tanggal_selesai'] : ($status === 'SELESAI' ? $tglMulai : null);
+        $pic = trim(isset($_POST['pic']) ? $_POST['pic'] : '');
+        $asalBiaya = trim(isset($_POST['asal_biaya']) ? $_POST['asal_biaya'] : 'BOSP');
+        $laporanPath = AssetSync::handleUpload('laporan_file', 'mt_laporan');
 
         $db->execute(
-            "INSERT INTO maintenance_logs (maintenance_id, tanggal_mt, asset_id, jenis_mt, keluhan_temuan, tindakan, vendor_id, nama_vendor, biaya_jasa, biaya_sparepart, biaya_total, kondisi_setelah, tanggal_selesai, status_pekerjaan, catatan)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO maintenance_logs (maintenance_id, tanggal_mt, asset_id, jenis_mt, keluhan_temuan, tindakan, vendor_id, nama_vendor, pic, biaya_jasa, biaya_sparepart, biaya_total, asal_biaya, kondisi_setelah, tanggal_selesai, status_pekerjaan, referensi_nota, catatan)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             [
                 $code,
-                $tgl,
+                $tglMulai,
                 $assetId,
                 $_POST['jenis_mt'],
-                trim($_POST['keluhan_temuan']),
-                trim($_POST['tindakan']),
+                trim(isset($_POST['keluhan_temuan']) ? $_POST['keluhan_temuan'] : ''),
+                trim(isset($_POST['tindakan']) ? $_POST['tindakan'] : ''),
                 $vendorId,
                 $namaVendor,
-                $jasa,
-                $part,
-                $total,
+                $pic,
+                $biaya,
+                0,
+                $biaya,
+                $asalBiaya,
                 $_POST['kondisi_setelah'],
-                $status === 'SELESAI' ? $tgl : null,
+                $tglSelesai,
                 $status,
-                trim($_POST['catatan']),
+                $laporanPath,
+                trim(isset($_POST['catatan']) ? $_POST['catatan'] : ''),
             ]
         );
         AssetSync::syncAsset($assetId);
-        View::flash('success', 'Riwayat maintenance ' . $code . ' berhasil dicatat.');
+        View::flash('success', 'Perbaikan / maintenance ' . $code . ' berhasil dicatat.');
         header('Location: ' . View::url('maintenance') . '#riwayat');
         exit;
     }

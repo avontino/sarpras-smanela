@@ -195,6 +195,8 @@ class AssetSync
         $tryAlter = [
             "ALTER TABLE assets ADD COLUMN bisa_dipinjam VARCHAR(20) NOT NULL DEFAULT 'HARIAN'",
             "ALTER TABLE loans ADD COLUMN no_hp VARCHAR(40) DEFAULT ''",
+            "ALTER TABLE maintenance_logs ADD COLUMN pic VARCHAR(150) DEFAULT ''",
+            "ALTER TABLE maintenance_logs ADD COLUMN asal_biaya VARCHAR(60) DEFAULT ''",
         ];
         foreach ($tryAlter as $sql) {
             try {

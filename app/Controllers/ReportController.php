@@ -70,8 +70,8 @@ class ReportController
                 $rows = $db->fetchAll("SELECT kerusakan_id, tanggal_lapor, asset_id, lokasi, pelapor, tingkat_kerusakan, status_tindak_lanjut FROM damages ORDER BY tanggal_lapor DESC");
                 break;
             case 'maintenance':
-                $columns = ['ID', 'Tanggal', 'Asset ID', 'Jenis', 'Vendor', 'Biaya Total', 'Status'];
-                $rows = $db->fetchAll("SELECT maintenance_id, tanggal_mt, asset_id, jenis_mt, nama_vendor, biaya_total, status_pekerjaan FROM maintenance_logs ORDER BY tanggal_mt DESC");
+                $columns = ['ID', 'Mulai', 'Selesai', 'Asset ID', 'Jenis', 'PIC', 'Vendor', 'Biaya Total', 'Asal Biaya', 'Status'];
+                $rows = $db->fetchAll("SELECT maintenance_id, tanggal_mt, tanggal_selesai, asset_id, jenis_mt, pic, nama_vendor, biaya_total, asal_biaya, status_pekerjaan FROM maintenance_logs ORDER BY tanggal_mt DESC");
                 break;
             case 'biaya_mt':
                 $columns = ['Vendor ID', 'Nama Vendor', 'Layanan', 'Jumlah Servis', 'Total Biaya'];
